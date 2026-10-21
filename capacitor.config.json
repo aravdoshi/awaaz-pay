@@ -1,0 +1,9 @@
+{
+  "appId": "com.awaazpay.practice",
+  "appName": "Awaaz Pay",
+  "webDir": "www",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "auto",
+    "backgroundColor": "#f9fafb"
+  }
+}

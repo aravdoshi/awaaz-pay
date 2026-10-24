@@ -23,7 +23,8 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - uses: android-actions/setup-android@v3
+      - name: Show Android tools
+        run: echo "ANDROID_HOME=$ANDROID_HOME"; ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools" || true
 
       # Each command's output is saved; if it fails, the last lines are shown as error notes on the run page.
       - name: Install packages

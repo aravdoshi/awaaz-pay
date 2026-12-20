@@ -3,6 +3,8 @@
 A talking UPI practice app for blind and low-vision people, built for the 1M1B Impact Project.
 It speaks every screen in English, Hindi or Marathi and uses only practice money. No real payments are made.
 
+**Watch the demo:** https://youtube.com/shorts/NbL6yriiHiI · **Project video:** https://youtu.be/FbIOv2KhOVw
+
 ## Get the app
 Every push to `main` builds a new Android APK. Download it from the **Releases** section of this repository
 and open it on an Android phone (allow "Install unknown apps" for your browser or Files app when asked).

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Awaaz Pay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday-to-formal: a student's project page read by university researchers; clear, honest, calm
+   IDEA the app's own review screen: a phone that speaks the payment before the PIN
+   PICTURE a large drawn phone on the confirm step, with sound waves coming off it, in the saffron header
+   COLOUR saffron #f7931e field (dark ink on it), white or near-black ground, deep indigo support, one success green
+   TYPE Atkinson Hyperlegible Next, made for low-vision readers, 800 for display and 400 for text
+   LAYOUT laptop: title and summary left, phone right, full saffron band; phone: title, phone, buttons stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#111111,#f2f2f2);--muted:light-dark(#3d3d3d,#c9c9c9);--line:light-dark(#d7d7d7,#3a3b40);--panel:light-dark(#f5f3ef,#1b1c20);--saf:#f7931e;--saf-ink:#111111;--ind:light-dark(#1d2a6b,#9fb0ff);--ind-bg:light-dark(#1d2a6b,#1a2252);--ok:light-dark(#0d6b2f,#5ad98a);--focus:light-dark(#1d2a6b,#ffd27a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--ind);text-underline-offset:3px;text-decoration-thickness:2px}
+:focus-visible{outline:4px solid var(--focus);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:12px;top:-80px;background:#111;color:#fff;padding:12px 18px;border-radius:6px;z-index:10;font-weight:600}
+.skip:focus{top:12px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,5.2vw,58px);font-weight:800}
+h2{font-size:clamp(28px,3.4vw,40px);font-weight:800;margin-bottom:18px}
+h3{font-size:20px;font-weight:600;margin-bottom:6px}
+p{margin:0 0 14px;max-width:68ch}
+nav.top{background:var(--saf);color:var(--saf-ink);border-bottom:2px solid #111}
+nav.top .wrap{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;justify-content:space-between;padding:10px max(5vw,16px)}
+nav.top .name{font-weight:800;font-size:18px}
+nav.top ul{list-style:none;display:flex;flex-wrap:wrap;gap:2px 6px;margin:0;padding:0}
+nav.top a{color:#111;text-decoration:none;font-weight:600;display:inline-block;padding:10px 8px;min-height:44px}
+nav.top a:hover{text-decoration:underline}
+nav.top a:focus-visible{outline-color:#111}
+.hero{background:var(--saf);color:var(--saf-ink)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero p{font-size:19px;color:#1a1a1a}
+.lede{font-size:21px!important;font-weight:600;color:#111!important}
+.meta{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:8px;font:600 17px/1.2 inherit;cursor:pointer;text-decoration:none;border:2px solid #111}
+.btn.dark{background:#111;color:#fff}
+.btn.light{background:#fff;color:#111}
+.btn:hover{filter:brightness(1.08)}
+.hero .btn:focus-visible{outline-color:#111;outline-offset:4px}
+.stage{position:relative;display:flex;justify-content:center;align-items:center;padding:12px 0}
+.phone{position:relative;width:min(300px,78vw);aspect-ratio:9/18.5;background:#14161c;border-radius:40px;padding:12px;box-shadow:inset 0 0 0 2px #3a3e4a,14px 16px 0 rgba(0,0,0,.18);z-index:1}
+.screen{height:100%;background:#fff;color:#111;border-radius:30px;overflow:hidden;display:flex;flex-direction:column;font-size:14px}
+.sbar{display:flex;justify-content:space-between;padding:10px 18px 4px;font-size:13px;font-weight:600}
+.appbar{background:var(--ind-bg);color:#fff;padding:12px 16px;font-weight:800;font-size:16px}
+.appbar small{display:block;font-weight:400;font-size:13px;opacity:.9}
+.conf{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1}
+.conf .lbl{font-size:13px;color:#444}
+.amt{font-size:40px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.payee{font-weight:600;font-size:17px}
+.vpa{font-size:13px;color:#444;overflow-wrap:anywhere}
+.said{background:#fff4e6;border:2px solid var(--saf);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45}
+.said b{display:block;font-size:13px;margin-bottom:2px}
+.pbtn{margin-top:auto;display:grid;gap:8px}
+.pbtn span{display:block;text-align:center;padding:12px;border-radius:10px;font-weight:800;font-size:15px}
+.pbtn .go{background:#111;color:#fff}
+.pbtn .no{border:2px solid #111}
+.waves{position:absolute;inset:0;pointer-events:none}
+.waves i{position:absolute;top:50%;left:50%;border:3px solid #111;border-radius:50%;opacity:.0;transform:translate(-50%,-50%)}
+.waves i:nth-child(1){width:360px;height:360px;opacity:.22}
+.waves i:nth-child(2){width:470px;height:470px;opacity:.14}
+.waves i:nth-child(3){width:580px;height:580px;opacity:.08}
+@media (prefers-reduced-motion:no-preference){.waves i{animation:pulse 3.6s ease-out infinite}.waves i:nth-child(2){animation-delay:.6s}.waves i:nth-child(3){animation-delay:1.2s}}
+@keyframes pulse{0%{transform:translate(-50%,-50%) scale(.92)}50%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(-50%,-50%) scale(.92)}}
+.award{display:flex;gap:14px;align-items:center;margin:20px 0 4px;padding:14px 16px;background:#111;color:#fff;border-radius:12px;max-width:620px}
+.award svg{flex:none}
+.award b{display:block;font-size:18px;line-height:1.25}
+.award span{font-size:15px;color:#e8e8e8}
+.recog{padding-top:0}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
+.slot{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.slot .thumb{aspect-ratio:16/9;border-radius:10px;background:var(--ind-bg);color:#fff;display:grid;place-items:center;text-align:center;padding:16px;font-weight:600}
+.slot p{margin:0;color:var(--muted);font-size:16px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.problem ul,.limits ul{margin:0;padding-left:1.2em}
+.problem li,.limits li{margin-bottom:10px}
+.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;counter-reset:s}
+.flow li{position:relative;padding:58px 18px 0 0}
+.flow li::before{counter-increment:s;content:counter(s);position:absolute;top:0;left:0;width:44px;height:44px;border-radius:50%;background:var(--ind-bg);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px}
+.flow li::after{content:"";position:absolute;top:21px;left:52px;right:8px;height:3px;background:var(--ind)}
+.flow li:last-child::after{display:none}
+.flow li.key::before{background:var(--saf);color:#111;box-shadow:0 0 0 3px #111}
+.features{background:var(--panel)}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;list-style:none;margin:0;padding:0}
+.fgrid li{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:20px}
+.fgrid p{font-size:16px;color:var(--muted);margin:0}
+.ic{width:40px;height:40px;margin-bottom:10px;color:var(--ind)}
+.listen{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.listen .btn{background:var(--bg);color:var(--ink);border-color:var(--ink)}
+.listen .btn.pri{background:var(--ind-bg);color:#fff;border-color:var(--ind-bg)}
+#hearStatus{flex-basis:100%;font-size:15px;color:var(--muted);min-height:1.5em;margin:4px 0 0}
+.todo{display:inline;background:light-dark(#fff1d6,#3a2a10);color:var(--ink);border:2px dashed var(--saf);border-radius:6px;padding:1px 6px;font-weight:600}
+.hero .todo{background:#fff;color:#111;border-color:#111}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:18px;margin:8px 0 22px}
+.stat{border-top:4px solid var(--ind);padding-top:12px}
+.stat .big{font-size:clamp(30px,4vw,44px);font-weight:800;line-height:1.1}
+.stat p{font-size:16px;color:var(--muted);margin:4px 0 0}
+blockquote{margin:0;padding:18px 22px;border-left:6px solid var(--saf);background:var(--panel);border-radius:0 10px 10px 0;max-width:68ch}
+.video{background:var(--ind-bg);color:#fff}
+.video a{color:#fff}
+.vbox{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:center}
+.player{aspect-ratio:16/9;border-radius:14px;background:#0c1233;border:2px solid #4b5aa8;display:grid;place-items:center;text-align:center;padding:20px;text-decoration:none}
+.player .play{width:84px;height:84px;border-radius:50%;background:var(--saf);display:grid;place-items:center;margin:0 auto 14px}
+.player:hover .play{transform:scale(1.05)}
+.video .todo{background:#fff;color:#111;border-color:var(--saf)}
+.video p{color:#e6e9ff}
+.links ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.links li{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line)}
+.links li b{min-width:9em}
+footer{background:#111;color:#eee;font-size:15px}
+footer p{margin:0}
+@media(max-width:900px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:28px}.flow li:nth-child(2)::after{display:none}}
+@media(max-width:760px){.rgrid,.hero .wrap,.cols,.vbox{grid-template-columns:minmax(0,1fr)}.stage{order:0}.waves i:nth-child(3){display:none}}
+@media(max-width:600px){.fgrid,.flow{grid-template-columns:minmax(0,1fr)}.flow li::after{display:none}.flow li{padding:0 0 0 60px;min-height:44px}nav.top ul{display:none}.waves{display:none}.lede{font-size:19px!important}}
+
+.pband{background:#ffd84d;color:#111;font-weight:700;font-size:12px;text-align:center;padding:5px 8px}
+.tscroll{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:16px;min-width:560px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+thead th{border-bottom:3px solid var(--ind);font-weight:800}
+td:nth-child(2){white-space:nowrap;font-weight:600}
+ul.plain{margin:0;padding-left:1.2em}ul.plain li{margin-bottom:8px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<nav class="top" aria-label="Page sections">
+  <div class="wrap">
+    <span class="name">Awaaz Pay · Arav Doshi</span>
+    <ul>
+      <li><a href="#problem">Problem</a></li>
+      <li><a href="#research">Research</a></li>
+      <li><a href="#solution">Solution</a></li>
+      <li><a href="#testing">Testing</a></li>
+      <li><a href="#recognition">Recognition</a></li>
+      <li><a href="#demo">Demo</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+<header class="hero band">
+  <div class="wrap">
+    <div>
+      <h1>Awaaz Pay: a talking UPI practice app for blind and low-vision people</h1>
+      <p class="lede">Practise every step of a UPI payment with pretend money, in English, Hindi or Marathi, until you are ready to pay for real.</p>
+      <p>Built by Arav Doshi, Grade 11, Dhirubhai Ambani International School, Mumbai. Tested with 80 people at the National Association for the Blind, Mumbai. I am looking for a researcher to learn from and to help me take this further.</p>
+      <a class="award" href="#recognition" style="text-decoration:none"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="15" r="11" fill="#f7931e"/><circle cx="20" cy="15" r="6" fill="none" stroke="#111" stroke-width="2.5"/><path d="M13 24l-4 13 6-3 3 5 2-13M27 24l4 13-6-3-3 5-2-13" fill="#f7931e"/></svg><span><b>Presented at the 10th 1M1B Impact Summit, United Nations Office at Geneva</b>20 November 2026 · Received a Certificate of Honour</span></a>
+      <div class="meta">
+        <a class="btn dark" href="https://github.com/aravdoshi/awaaz-pay">See the code on GitHub</a>
+        <a class="btn light" href="#contact">Get in touch</a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="waves" aria-hidden="true"><i></i><i></i><i></i></div>
+      <figure class="phone" role="img" aria-label="Phone mock-up of the Awaaz Pay review screen. It shows a practice payment of 500 rupees to Ramesh Kumar from Sahyadri Bank, the sentence the app reads aloud, a scam warning and a Confirm and Pay button." style="margin:0">
+        <div class="screen" aria-hidden="true">
+          <div class="sbar"><span>9:41</span><span>100%</span></div>
+          <div class="appbar">Review Payment<small>Awaaz Pay</small></div>
+          <div class="pband">Practice mode · pretend money</div>
+          <div class="conf">
+            <div><div class="lbl">Amount</div><div class="amt">₹500</div></div>
+            <div><div class="payee">Ramesh Kumar</div><div class="vpa">ramesh@awaaz · from Sahyadri Bank ••4567</div></div>
+            <div class="said"><b>Spoken aloud</b>“You are paying 500 rupees to Ramesh Kumar, from Sahyadri Bank, account ending 4 5 6 7. A PIN is never needed to receive money.”</div>
+            <div class="pbtn"><span class="go">Confirm and Pay</span></div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </div>
+</header>
+
+<section id="problem" class="band problem" aria-labelledby="problem-h">
+  <div class="wrap cols">
+    <div>
+      <h2 id="problem-h">The problem: the fear of losing real money</h2>
+      <p>UPI is how India pays: 25.47 billion payments in October 2026 alone. India also has an estimated 4.8 million blind people, and many more with low vision. If you cannot use UPI with confidence, you depend on someone else, carry cash, or stay out of most everyday transactions.</p>
+      <p>I saw this first at an eye hospital, where blind and visually impaired patients struggled to pay on their own. One person I interviewed had never tried UPI “out of fear something will go wrong.”</p>
+    </div>
+    <div>
+      <h3>Why existing tools are not enough</h3>
+      <ul>
+        <li>Screen readers like TalkBack read what is on screen, but mainstream UPI apps are not designed around speech.</li>
+        <li>NPCI's Hello! UPI voice payments and biometric UPI cut some steps, but none of them gives a first-time user a safe place to practise.</li>
+        <li>People nearby can overhear a screen reader, including the PIN.</li>
+        <li>The Supreme Court has held that digital access is part of the right to life under Article 21, and the RBI has directed payment providers to make payments more accessible.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="research" class="band" aria-labelledby="research-h" style="padding-top:0">
+  <div class="wrap">
+    <h2 id="research-h">Research first: 100 interviews</h2>
+    <p>Before building anything, I interviewed 50 visually impaired people and 50 eye doctors, at the National Association for the Blind (NAB) and the Centre for Rehabilitation of the Adult Blind, among other places. Each finding became a design rule.</p>
+    <div class="tscroll"><table>
+      <thead><tr><th scope="col">What I found</th><th scope="col">How many</th><th scope="col">Design rule it produced</th></tr></thead>
+      <tbody>
+        <tr><td>Payment apps do not work well with their screen reader</td><td>32 of 50 users</td><td>Every screen speaks, with a caption bar and a Repeat button</td></tr>
+        <tr><td>People nearby can overhear the screen reader</td><td>18 of 50 users</td><td>PIN digits are never spoken, only how many have been typed</td></tr>
+        <tr><td>Depend on others, or avoid UPI out of fear</td><td>18 of 50 users</td><td>Pretend money, so mistakes are free; payee and amount read back before the PIN</td></tr>
+        <tr><td>Could not name any assistive technology, or never discuss it with patients</td><td>30 of 50 doctors</td><td>Help has to reach people directly, on their own phones and in sessions</td></tr>
+        <tr><td>Recommended audio guidance as the fix</td><td>21 of 50 doctors</td><td>Audio-first design in three languages</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:14px">The idea behind a practice app comes from Bandura's self-efficacy theory: repeated success is the strongest source of confidence.</p>
+  </div>
+</section>
+
+<section id="solution" class="band features" aria-labelledby="solution-h">
+  <div class="wrap">
+    <h2 id="solution-h">The solution: a full UPI app where mistakes cost nothing</h2>
+    <p>“Awaaz” means voice. Awaaz Pay is an original Android app whose features match a mainstream UPI app, so what people learn carries over to the real thing. Every bank, shop and person in it is fictional, and only practice money moves.</p>
+    <ol class="flow" style="margin-top:28px">
+      <li><h3>Choose who to pay</h3><p>Scan a shop's QR code, or pick a contact, a phone number, a UPI ID or bank details.</p></li>
+      <li><h3>Enter the amount</h3><p>A large keypad reads out each key and the total.</p></li>
+      <li class="key"><h3>Hear it read back</h3><p>Payee, amount and bank account are spoken, with a scam warning, before the PIN.</p></li>
+      <li><h3>PIN, then the result</h3><p>Only the count of PIN digits is spoken. Different sounds and vibrations for success and failure.</p></li>
+    </ol>
+    <h3 style="margin-top:40px;margin-bottom:16px">What people can practise</h3>
+    <ul class="fgrid">
+      <li><svg class="ic" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="6" width="11" height="11" stroke="currentColor" stroke-width="3" fill="none"/><rect x="23" y="6" width="11" height="11" stroke="currentColor" stroke-width="3" fill="none"/><rect x="6" y="23" width="11" height="11" stroke="currentColor" stroke-width="3" fill="none"/><path d="M23 23h5v5h-5zM30 30h4v4h-4z" fill="currentColor"/></svg><h3>Scanning a shop's QR code</h3><p>Live camera with clicks while searching, spoken tips like “move a little to the right”, a double beep on success and the torch in the dark. It reads real shop codes but never sends real money.</p></li>
+      <li><svg class="ic" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="14" r="7" stroke="currentColor" stroke-width="3" fill="none"/><path d="M7 35c1-8 6-12 13-12s12 4 13 12" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg><h3>Paying people and businesses</h3><p>By contact, phone number or UPI ID, with a “name on this UPI ID” check. Bank transfer with validation, and self transfer between your own accounts.</p></li>
+      <li><svg class="ic" viewBox="0 0 40 40" aria-hidden="true"><rect x="8" y="5" width="24" height="30" rx="3" stroke="currentColor" stroke-width="3" fill="none"/><path d="M14 13h12M14 19h12M14 25h7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><h3>Bills and recharge</h3><p>Electricity, DTH, water, gas, broadband and FASTag, plus mobile recharge with plans.</p></li>
+      <li><svg class="ic" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 20h22M20 12l8 8-8 8" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 8v24" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><h3>Requests, balance and history</h3><p>Ask for money and answer a request, check your balance, filter your history and copy a receipt.</p></li>
+      <li><svg class="ic" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5l13 5v9c0 8-6 14-13 16C13 33 7 27 7 19v-9z" stroke="currentColor" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M14 20l4 4 8-8" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg><h3>Six guided lessons</h3><p>Including a scam-awareness quiz (“a caller says enter your PIN to receive money”) and printable practice QR cards.</p></li>
+      <li><svg class="ic" viewBox="0 0 40 40" aria-hidden="true"><rect x="14" y="5" width="12" height="20" rx="6" fill="currentColor"/><path d="M9 19c0 6 5 11 11 11s11-5 11-11M20 30v6" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg><h3>Voice commands (beta)</h3><p>Say “Pay Ramesh 500”. The app still reads everything back and asks for the PIN.</p></li>
+    </ul>
+    <div class="cols" style="margin-top:40px">
+      <div>
+        <h3>Built for people who cannot see the screen</h3>
+        <ul class="plain">
+          <li>Every screen is spoken when it opens, with a caption bar and a Repeat button.</li>
+          <li>“Where am I?” and Home on every screen.</li>
+          <li>Tap once to hear a button, tap again to use it, so nothing happens by accident.</li>
+          <li>Large targets, adjustable text size and speaking speed, and a black-and-yellow high-contrast mode.</li>
+          <li>English, Hindi or Marathi, chosen on first launch, using the phone's own voices.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Safe by design</h3>
+        <ul class="plain">
+          <li>Only practice money. Any four-digit PIN works; 0000 shows a wrong PIN; paying more than the balance shows a failed payment.</li>
+          <li>Practice QR codes use an awaazpay:// link, so real UPI apps ignore them.</li>
+          <li>Android app built with React and Capacitor. Every update builds a new APK on GitHub Actions.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="listen" role="group" aria-label="Hear the app's audio">
+      <button class="btn pri" type="button" id="hearConf">Hear the review screen</button>
+      <button class="btn" type="button" id="hearOk">Play success sound</button>
+      <button class="btn" type="button" id="hearErr">Play failure sound</button>
+      <p id="hearStatus" role="status" aria-live="polite">These use the same sentence and tone frequencies as the app.</p>
+    </div>
+  </div>
+</section>
+
+<section id="testing" class="band" aria-labelledby="testing-h">
+  <div class="wrap">
+    <h2 id="testing-h">Tested with 80 people at the National Association for the Blind</h2>
+    <p>In November 2026, 80 visually impaired adults aged 20 to 76 tried Awaaz Pay at NAB Mumbai.</p>
+    <div class="stats">
+      <div class="stat"><div class="big">74 of 80</div><p>testers said they found it helpful (92.5%)</p></div>
+      <div class="stat"><div class="big">About 7</div><p>practice attempts before most testers felt confident</p></div>
+      <div class="stat"><div class="big">52 of 80</div><p>asked for a module to practise booking Ola and Uber rides</p></div>
+      <div class="stat"><div class="big">2 sessions</div><p>of digital literacy training at NAB, helping 12 people</p></div>
+    </div>
+    <div class="cols">
+      <div>
+        <h3>From a trainer of blind students</h3>
+        <blockquote><p style="margin:0 0 8px">“A fantastic concept that addresses the exact psychological and technical barriers my students face every single day.”</p><p style="margin:0;font-size:15px;color:var(--muted)">Tanya Balsara, founder of Tanya Computer Centre at M N B Industrial Home for the Blind, Jogeshwari, who has trained about 260 visually challenged students since 2006 (9 October 2026)</p></blockquote>
+        <p style="margin-top:14px">A 51-year-old music artist who tested the app at NAB also recorded a video testimonial.</p>
+      </div>
+      <div>
+        <h3>What comes next</h3>
+        <div class="limits"><ul>
+          <li>Testing on real phones with daily TalkBack users, and a Play Store release.</li>
+          <li>The strongest outcome to aim for: learners making their first real UPI payment on their own after practising.</li>
+          <li>A proposed NAB pilot from January to June 2027, training NAB trainers to run monthly sessions.</li>
+          <li>The Ola and Uber practice module testers asked for, and reaching more people through NGOs such as XRCVC Mumbai and Saksham Trust.</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="recognition" class="band recog" aria-labelledby="recog-h">
+  <div class="wrap">
+    <h2 id="recog-h">Recognition: presented at the United Nations Office at Geneva</h2>
+    <p>I presented Awaaz Pay at the 10th 1M1B Impact Summit at the United Nations Office at Geneva on 20 November 2026, where it received a Certificate of Honour. The project fits SDG 10 (reduced inequalities), SDG 8.10 (access to financial services) and SDG 4 (skills).</p>
+  </div>
+</section>
+
+<section id="demo" class="band video" aria-labelledby="demo-h">
+  <div class="wrap vbox">
+    <a class="player" id="demoLink" href="https://youtube.com/shorts/NbL6yriiHiI" aria-describedby="demo-note">
+      <div>
+        <div class="play" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 34 34"><path d="M10 6l18 11-18 11z" fill="#111"/></svg></div>
+        <span style="color:#fff;font-weight:600;font-size:19px">Watch the demo video</span><br>
+        <span id="demo-note" style="display:inline-block;margin-top:10px;color:#e6e9ff">Opens on YouTube</span>
+      </div>
+    </a>
+    <div>
+      <h2 id="demo-h">See it working</h2>
+      <p>A walkthrough of one practice payment: scanning a shop's QR code, entering the amount, hearing the review, entering the PIN, and the success sound and announcement.</p>
+      <p>There is also a second project video: <a href="https://youtu.be/FbIOv2KhOVw">watch it on YouTube</a>.</p>
+      <p>To try it yourself, download the Android APK from the <a href="https://github.com/aravdoshi/awaaz-pay/releases">Releases page on GitHub</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="band links" aria-labelledby="contact-h">
+  <div class="wrap cols">
+    <div>
+      <h2 id="contact-h">Links and contact</h2>
+      <p>I am a Grade 11 student interested in accessibility, human-computer interaction and assistive technology. I would value guidance from a researcher in this area, whether that is feedback on the project, a short mentorship or an internship.</p>
+      <a class="btn dark" id="mailBtn" href="mailto:aravdoshi193@gmail.com" style="margin-top:6px">Email me</a>
+    </div>
+    <ul>
+      <li><b>Email</b><a href="mailto:aravdoshi193@gmail.com">aravdoshi193@gmail.com</a></li>
+      <li><b>Code on GitHub</b><a href="https://github.com/aravdoshi/awaaz-pay">github.com/aravdoshi/awaaz-pay</a></li>
+      <li><b>Demo video</b><a href="https://youtube.com/shorts/NbL6yriiHiI">youtube.com/shorts/NbL6yriiHiI</a></li>
+      <li><b>Project video</b><a href="https://youtu.be/FbIOv2KhOVw">youtu.be/FbIOv2KhOVw</a></li>
+      <li><b>Instagram</b><a href="https://www.instagram.com/awaazpay/">@awaazpay</a></li>
+      <li><b>Recognition</b><span>Certificate of Honour, 10th 1M1B Impact Summit, United Nations Office at Geneva</span></li>
+      <li><b>School</b><span>Dhirubhai Ambani International School, Mumbai</span></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="band" style="padding-block:24px">
+  <div class="wrap"><p>Awaaz Pay is a practice app by Arav Doshi, built as a 1M1B Impact Project. It uses only pretend money and never makes real payments.</p></div>
+</footer>
+
+<script>
+{
+  const status = document.getElementById('hearStatus');
+  const sentence = 'Review Payment. You are paying 500 rupees to Ramesh Kumar, from Sahyadri Bank, account ending 4 5 6 7. Warning: You are sending money. A PIN is never needed to receive money. Press Confirm and Pay to enter your PIN, or the house button at the top to cancel.';
+  let ctx = null;
+  const tone = (f, dur, delay) => {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    const o = ctx.createOscillator(), g = ctx.createGain(), t0 = ctx.currentTime + (delay || 0);
+    o.frequency.value = f; o.connect(g); g.connect(ctx.destination);
+    g.gain.setValueAtTime(0.15, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.start(t0); o.stop(t0 + dur);
+  };
+  const play = fn => { try { fn(); return true; } catch (e) { return false; } };
+  document.getElementById('hearConf').addEventListener('click', () => {
+    try {
+      if (!('speechSynthesis' in window)) throw new Error('no speech');
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(sentence);
+      u.lang = 'en-IN';
+      window.speechSynthesis.speak(u);
+      status.textContent = 'Playing: “You are paying 500 rupees to Ramesh Kumar, from Sahyadri Bank, account ending 4567.”';
+    } catch (e) {
+      status.textContent = 'Speech is not available in this browser. The app would say: “You are paying 500 rupees to Ramesh Kumar, from Sahyadri Bank, account ending 4567.”';
+    }
+  });
+  document.getElementById('hearOk').addEventListener('click', () => {
+    status.textContent = play(() => { tone(660, 0.15); tone(880, 0.25, 0.16); }) ? 'Played the success sound: two rising notes.' : 'Audio is not available in this browser.';
+  });
+  document.getElementById('hearErr').addEventListener('click', () => {
+    status.textContent = play(() => tone(220, 0.45)) ? 'Played the failure sound: one low note.' : 'Audio is not available in this browser.';
+  });
+}
+</script>
+</body>
+</html>
